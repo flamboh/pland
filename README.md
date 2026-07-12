@@ -1,6 +1,6 @@
-pland — publish temporary HTML plans with no account or api tokens required
+# pland 
 
-Backed by Cloudflare Drop
+publish temporary HTML plans with no account or api tokens required, backed by Cloudflare Drop
 
 Install on macOS or Linux:
 
