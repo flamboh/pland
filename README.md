@@ -1,6 +1,6 @@
 pland — publish temporary HTML plans with no account or api tokens required
 
-Backed by CloudFlare Drop
+Backed by Cloudflare Drop
 
 Upload a standalone HTML file:
 
