@@ -1,0 +1,17 @@
+pland — publish temporary HTML plans
+
+Upload a standalone HTML file:
+
+    pland path/to/plan.html
+
+Upload a site with CSS, images, or other assets:
+
+    pland path/to/site-directory
+    # The directory must contain index.html
+
+For agent-friendly output:
+
+    pland path/to/plan.html --json
+
+No Cloudflare account, login, API token, Node, or Wrangler is required.
+Run `pland --help` for every command and option.

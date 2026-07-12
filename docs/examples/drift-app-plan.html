@@ -1,0 +1,76 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Drift — Product &amp; Build Plan</title>
+  <style>
+    :root{--ink:#17231d;--paper:#f3f0e7;--card:#fffdf7;--line:#cbd2c9;--fern:#235b42;--lime:#c9ed77;--coral:#e56d58;--muted:#68746d}*{box-sizing:border-box}body{margin:0;background:var(--paper);color:var(--ink);font:15px/1.55 ui-sans-serif,system-ui,-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif}main{width:min(1080px,calc(100% - 32px));margin:auto;padding:58px 0 90px}.eyebrow{font-size:11px;font-weight:800;letter-spacing:.16em;text-transform:uppercase;color:var(--fern)}header{position:relative;padding:46px;border:1px solid var(--ink);border-radius:24px;background:var(--lime);overflow:hidden}header:after{content:"";position:absolute;width:240px;height:240px;border:48px solid rgba(255,255,255,.34);border-radius:50%;right:-70px;top:-92px}h1{font:800 clamp(52px,10vw,104px)/.86 Georgia,serif;letter-spacing:-.06em;margin:14px 0 20px}h2{font:700 30px/1.1 Georgia,serif;margin:0 0 18px}h3{font-size:16px;margin:0 0 7px}.lede{font-size:20px;max-width:680px}.meta,.grid,.three{display:grid;gap:14px}.meta{grid-template-columns:repeat(4,1fr);margin-top:34px;position:relative;z-index:1}.grid{grid-template-columns:repeat(2,1fr)}.three{grid-template-columns:repeat(3,1fr)}.pill{padding:12px 14px;border:1px solid var(--ink);border-radius:999px;background:rgba(255,255,255,.55)}section{margin-top:48px}.card{padding:22px;border:1px solid var(--line);border-radius:16px;background:var(--card)}.accent{border-color:var(--fern);background:#e4efe5}.risk{border-left:5px solid var(--coral)}.label{display:block;color:var(--muted);font-size:10px;font-weight:800;letter-spacing:.12em;text-transform:uppercase;margin-bottom:4px}p{margin:0 0 13px}ul,ol{margin:8px 0 0;padding-left:20px}li{margin:7px 0}code{font:13px ui-monospace,SFMono-Regular,Menlo,monospace;color:var(--fern)}table{width:100%;border-collapse:collapse;background:var(--card);border:1px solid var(--line)}th,td{text-align:left;vertical-align:top;padding:13px 15px;border-bottom:1px solid var(--line)}th{font-size:10px;letter-spacing:.12em;text-transform:uppercase;color:var(--muted)}.phase{display:grid;grid-template-columns:110px 1fr;gap:22px;padding:24px 0;border-top:1px solid var(--line)}.phase-id{font-size:11px;font-weight:800;letter-spacing:.12em;color:var(--fern)}.small{font-size:13px;color:var(--muted)}.done{border:2px solid var(--fern);background:var(--fern);color:white}.done h2{color:var(--lime)}@media(max-width:760px){main{padding-top:24px}header{padding:28px}.meta,.grid,.three{grid-template-columns:1fr}.phase{grid-template-columns:1fr;gap:7px}table{font-size:12px}th,td{padding:10px}}
+  </style>
+</head>
+<body><main>
+  <header>
+    <div class="eyebrow">Fictional app · Product plan</div>
+    <h1>Drift</h1>
+    <p class="lede">A calm shared space that helps households notice, claim, and finish the small tasks that otherwise live in someone’s head.</p>
+    <div class="meta">
+      <div class="pill"><span class="label">Audience</span>2–6 person households</div>
+      <div class="pill"><span class="label">Platform</span>Responsive web app</div>
+      <div class="pill"><span class="label">MVP window</span>Six weeks</div>
+      <div class="pill"><span class="label">North star</span>Tasks finished together</div>
+    </div>
+  </header>
+
+  <section><h2>The bet</h2><div class="grid">
+    <div class="card accent"><h3>Problem</h3><p>Household work is distributed unevenly because planning is invisible. Traditional task managers add administration and make every unfinished chore feel like a failure.</p></div>
+    <div class="card"><h3>Hypothesis</h3><p>If requests are quick to capture, visible without nagging, and easy to claim, households will coordinate more fairly with less emotional overhead.</p></div>
+  </div></section>
+
+  <section><h2>MVP experience</h2><div class="three">
+    <div class="card"><span class="label">01 · Notice</span><h3>Drop a pebble</h3><p>Add a short task, optional photo, effort estimate, and “by when” window in under ten seconds.</p></div>
+    <div class="card"><span class="label">02 · Claim</span><h3>Pick it up</h3><p>Housemates claim work with one tap. Drift suggests a balanced next task without assigning blame.</p></div>
+    <div class="card"><span class="label">03 · Finish</span><h3>Clear the board</h3><p>Completion creates a quiet shared activity trail and a weekly recap focused on collective progress.</p></div>
+  </div></section>
+
+  <section><h2>Scope boundary</h2><table>
+    <thead><tr><th>Ship in MVP</th><th>Defer</th><th>Explicitly avoid</th></tr></thead>
+    <tbody><tr><td>Household invite links<br>Task capture and claiming<br>Photos and due windows<br>Push/email digest preferences<br>Weekly household recap</td><td>Recurring chores<br>Calendar integration<br>Shopping lists<br>Native mobile apps<br>AI task generation</td><td>Leaderboards<br>Individual productivity scores<br>Public social features<br>Location tracking<br>Automatic financial penalties</td></tr></tbody>
+  </table></section>
+
+  <section><h2>Core model</h2><table>
+    <thead><tr><th>Entity</th><th>Important fields</th><th>Rule</th></tr></thead>
+    <tbody>
+      <tr><td><code>Household</code></td><td>name, timezone, recapDay</td><td>Owns all private data and preferences.</td></tr>
+      <tr><td><code>Member</code></td><td>displayName, email, role, notificationPrefs</td><td>A person may belong to several households.</td></tr>
+      <tr><td><code>Pebble</code></td><td>title, note, photo, effort, dueWindow, state</td><td>Unclaimed → claimed → complete; completion is reversible.</td></tr>
+      <tr><td><code>Claim</code></td><td>memberId, claimedAt</td><td>Only one active claimant; history remains auditable.</td></tr>
+      <tr><td><code>Activity</code></td><td>actor, action, timestamp</td><td>Append-only and visible only to the household.</td></tr>
+    </tbody>
+  </table></section>
+
+  <section><h2>Delivery plan</h2>
+    <div class="phase"><div class="phase-id">WEEK 1</div><div><h3>Foundation and risk spikes</h3><p>Set up auth, household tenancy, database schema, design tokens, CI, and production environments. Prototype invite-link security and image upload limits.</p><p class="small"><strong>Gate:</strong> two users can join an isolated household and cannot access another household’s records.</p></div></div>
+    <div class="phase"><div class="phase-id">WEEK 2</div><div><h3>Capture and board</h3><p>Build the responsive board, create/edit/archive flow, due windows, effort tags, optimistic updates, and empty/loading/error states.</p><p class="small"><strong>Gate:</strong> a new user creates a pebble in under ten seconds on mobile.</p></div></div>
+    <div class="phase"><div class="phase-id">WEEK 3</div><div><h3>Claim and complete</h3><p>Add conflict-safe claiming, completion, undo, activity history, and lightweight balance suggestions based on recent claimed effort.</p><p class="small"><strong>Gate:</strong> concurrent claims resolve without duplicate ownership or lost updates.</p></div></div>
+    <div class="phase"><div class="phase-id">WEEK 4</div><div><h3>Invites and notifications</h3><p>Ship expiring invite links, digest preferences, due reminders, and notification deep links. Add rate limits and abuse controls.</p><p class="small"><strong>Gate:</strong> notifications are idempotent, timezone-correct, and opt-out compliant.</p></div></div>
+    <div class="phase"><div class="phase-id">WEEK 5</div><div><h3>Weekly recap and polish</h3><p>Generate a shared recap, improve accessibility, tune mobile interactions, compress photos, instrument funnels, and complete privacy/deletion flows.</p><p class="small"><strong>Gate:</strong> keyboard and screen-reader walkthrough passes; Core Web Vitals stay green on a mid-tier phone.</p></div></div>
+    <div class="phase"><div class="phase-id">WEEK 6</div><div><h3>Private beta</h3><p>Onboard 20 households, monitor task lifecycle and notification reliability, interview users after one week, and fix severity-one issues before widening access.</p><p class="small"><strong>Gate:</strong> at least 12 households complete work in two separate weeks.</p></div></div>
+  </section>
+
+  <section><h2>Success and guardrails</h2><div class="grid">
+    <div class="card"><h3>Product signals</h3><ul><li>60% of activated households complete three pebbles in week one.</li><li>40% return and complete work in week two.</li><li>Median task capture time stays below ten seconds.</li><li>At least half of tasks are claimed by someone other than the creator.</li></ul></div>
+    <div class="card risk"><h3>Health guardrails</h3><ul><li>Measure household progress, never rank people.</li><li>Make notification frequency transparent and reversible.</li><li>Delete photos promptly when a pebble or household is deleted.</li><li>Flag imbalance gently; never infer intent or relationship quality.</li></ul></div>
+  </div></section>
+
+  <section><h2>Top risks</h2><table>
+    <thead><tr><th>Risk</th><th>Early signal</th><th>Response</th></tr></thead>
+    <tbody>
+      <tr><td>Feels like another chore app</td><td>Capture abandonment or low week-two return</td><td>Reduce fields, emphasize shared board, test photo-first capture.</td></tr>
+      <tr><td>Suggestions create conflict</td><td>Users hide suggestions or mention blame in interviews</td><td>Make suggestions opt-in, household-level, and explanation-first.</td></tr>
+      <tr><td>One person remains the coordinator</td><td>Creators and completers remain highly concentrated</td><td>Add neutral unclaimed digest and shared capture prompts.</td></tr>
+      <tr><td>Notifications become noise</td><td>High disable or unsubscribe rate</td><td>Default to weekly digest; require explicit opt-in for reminders.</td></tr>
+    </tbody>
+  </table></section>
+
+  <section class="card done"><h2>Definition of done</h2><ol><li>A new household can invite members and complete its first shared task without assistance.</li><li>Critical tenancy, claim-conflict, notification, and deletion paths have automated tests.</li><li>Accessibility, mobile performance, analytics, operational alerts, and support runbook pass release review.</li><li>The private beta produces enough week-two behavior and interview evidence to decide whether to iterate, reposition, or stop.</li></ol></section>
+</main></body></html>

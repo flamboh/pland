@@ -1,0 +1,198 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>pland — Rust Port Plan</title>
+  <style>
+    :root { color-scheme: dark; --bg:#0a0c10; --panel:#12161d; --line:#293241; --text:#edf2f7; --muted:#9aa8b8; --accent:#ff7a45; --blue:#69a7ff; --green:#55d68b; }
+    * { box-sizing:border-box; }
+    body { margin:0; background:radial-gradient(circle at 82% 0%,#1e2633 0,transparent 34rem),var(--bg); color:var(--text); font:15px/1.55 ui-sans-serif,system-ui,-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif; }
+    main { width:min(1080px,calc(100% - 32px)); margin:0 auto; padding:64px 0 96px; }
+    header { border-bottom:1px solid var(--line); padding-bottom:40px; margin-bottom:40px; }
+    .eyebrow { color:var(--accent); font-size:12px; font-weight:800; letter-spacing:.16em; text-transform:uppercase; }
+    h1 { font-size:clamp(42px,8vw,88px); line-height:.92; letter-spacing:-.055em; margin:14px 0 22px; max-width:900px; }
+    h2 { font-size:27px; letter-spacing:-.025em; margin:0 0 18px; }
+    h3 { font-size:16px; margin:0 0 7px; }
+    p { margin:0 0 14px; }
+    .lede { color:var(--muted); font-size:20px; max-width:760px; }
+    .meta,.grid { display:grid; gap:14px; }
+    .meta { grid-template-columns:repeat(4,1fr); margin-top:30px; }
+    .grid { grid-template-columns:repeat(2,1fr); }
+    .card { background:linear-gradient(145deg,rgba(255,255,255,.035),transparent),var(--panel); border:1px solid var(--line); border-radius:14px; padding:22px; }
+    .meta .card { padding:16px; }
+    .label { display:block; color:var(--muted); font-size:11px; letter-spacing:.12em; text-transform:uppercase; margin-bottom:5px; }
+    section { margin-top:48px; }
+    ul,ol { margin:10px 0 0; padding-left:21px; }
+    li { margin:7px 0; }
+    code { font:13px/1.5 ui-monospace,SFMono-Regular,Menlo,monospace; color:#ffd1bf; }
+    pre { overflow:auto; padding:18px; border-radius:10px; background:#090b0f; border:1px solid var(--line); }
+    table { width:100%; border-collapse:collapse; background:var(--panel); border:1px solid var(--line); }
+    th,td { text-align:left; vertical-align:top; padding:13px 15px; border-bottom:1px solid var(--line); }
+    th { color:var(--muted); font-size:11px; letter-spacing:.1em; text-transform:uppercase; }
+    .phase { display:grid; grid-template-columns:92px 1fr; gap:22px; padding:24px 0; border-top:1px solid var(--line); }
+    .phase-id { color:var(--accent); font-size:12px; font-weight:800; letter-spacing:.1em; }
+    .accept { border-left:3px solid var(--green); }
+    .warning { border-left:3px solid var(--accent); }
+    .decision { color:var(--blue); }
+    .small { color:var(--muted); font-size:13px; }
+    @media (max-width:760px) { main{padding-top:38px}.meta,.grid{grid-template-columns:1fr}.phase{grid-template-columns:1fr;gap:8px}table{font-size:12px}th,td{padding:10px} }
+  </style>
+</head>
+<body>
+<main>
+  <header>
+    <div class="eyebrow">Implementation plan · v1</div>
+    <h1>Port <span style="color:var(--accent)">pland</span> from Bun to Rust.</h1>
+    <p class="lede">Replace the TypeScript runtime with a distributable native binary while preserving the current CLI and agent-facing contracts exactly.</p>
+    <div class="meta">
+      <div class="card"><span class="label">Mode</span>Parity-first port</div>
+      <div class="card"><span class="label">Scope</span>CLI, core, tests, packaging</div>
+      <div class="card"><span class="label">Risk</span>Wrangler subprocess boundary</div>
+      <div class="card"><span class="label">Finish line</span>Rust binary replaces Bun link</div>
+    </div>
+  </header>
+
+  <section>
+    <h2>Outcome and constraints</h2>
+    <div class="grid">
+      <div class="card accept">
+        <h3>Target outcome</h3>
+        <p>A single native <code>pland</code> executable that stages and validates static plans, invokes Wrangler in an isolated unauthenticated environment, verifies the preview, and persists the same receipt.</p>
+      </div>
+      <div class="card warning">
+        <h3>Non-goals</h3>
+        <p>No new commands, Markdown rendering, Cloudflare API client, daemon, hosted service, claim operation, or change to the one-hour lifecycle during the port.</p>
+      </div>
+    </div>
+  </section>
+
+  <section>
+    <h2>Compatibility contract</h2>
+    <table>
+      <thead><tr><th>Surface</th><th>Must remain true</th><th>Parity evidence</th></tr></thead>
+      <tbody>
+        <tr><td>Invocation</td><td><code>pland &lt;path&gt;</code>, <code>publish</code>, <code>check</code>, <code>info</code>, and existing flags behave identically.</td><td>Golden CLI tests run against both implementations.</td></tr>
+        <tr><td>Stdout / stderr</td><td>Human success prints only the public URL to stdout; progress goes to stderr.</td><td>Captured-process snapshots.</td></tr>
+        <tr><td>JSON</td><td>Receipt stays at schema version <code>1</code>; errors retain stable codes and <code>retryable</code>.</td><td>JSON fixtures compared structurally.</td></tr>
+        <tr><td>Source safety</td><td>Require HTML or directory <code>index.html</code>; enforce 1,000 files, 5 MiB each, sensitive names, and no symlinks.</td><td>Shared fixture tree and boundary cases.</td></tr>
+        <tr><td>Authentication</td><td>Use persistent isolated Wrangler home; strip Cloudflare credential variables without mutating user credentials.</td><td>Fake-Wrangler environment assertions.</td></tr>
+        <tr><td>Receipt</td><td>Write <code>~/.pland/last.json</code> as mode <code>0600</code>; keep the claim URL out of human output.</td><td>Filesystem mode and output tests.</td></tr>
+        <tr><td>Deployment</td><td>Invoke <code>wrangler deploy &lt;staged-dir&gt; --temporary --name &lt;name&gt;</code>, parse both URLs, and verify HTTP success.</td><td>Recorded output fixtures plus one opt-in smoke deploy.</td></tr>
+      </tbody>
+    </table>
+  </section>
+
+  <section>
+    <h2>Proposed Rust shape</h2>
+    <pre><code>src/
+├── main.rs          argument dispatch and presentation
+├── cli.rs           command/flag definitions
+├── error.rs         stable ErrorCode + human/JSON rendering
+├── source.rs        validation, walking, and staging
+├── wrangler.rs      isolated environment, process, output parser
+├── receipt.rs       schema v1, timestamps, secure persistence
+└── verify.rs        bounded HTTP verification
+tests/
+├── cli.rs           black-box executable contract
+├── parity.rs        fixtures shared with the TypeScript baseline
+└── fixtures/        sites and Wrangler stdout/stderr transcripts</code></pre>
+    <p class="small">Keep modules narrow and data-oriented. The subprocess and HTTP boundaries should be injected behind small traits only where tests need replacement; avoid a general framework.</p>
+  </section>
+
+  <section>
+    <h2>Dependency checkpoint</h2>
+    <div class="grid">
+      <div class="card">
+        <h3 class="decision">Recommended</h3>
+        <ul>
+          <li><code>clap</code> for durable CLI parsing and help.</li>
+          <li><code>serde</code> + <code>serde_json</code> for the versioned contract.</li>
+          <li><code>reqwest</code> blocking + rustls for HTTPS verification.</li>
+          <li><code>tempfile</code> for cleanup-safe staging.</li>
+          <li><code>thiserror</code> for typed internal failures.</li>
+          <li><code>assert_cmd</code> as a development-only black-box test helper.</li>
+        </ul>
+      </div>
+      <div class="card">
+        <h3>Keep in the standard library</h3>
+        <ul>
+          <li>Recursive directory walking and file copying.</li>
+          <li>Wrangler subprocess execution and environment filtering.</li>
+          <li>Path normalization and deterministic deployment names.</li>
+          <li>Unix permission application, with explicit Windows behavior.</li>
+        </ul>
+      </div>
+    </div>
+    <p class="small" style="margin-top:12px">Before implementation, approve these dependencies and commit <code>Cargo.lock</code> because this is an application binary.</p>
+  </section>
+
+  <section>
+    <h2>Execution sequence</h2>
+    <div class="phase">
+      <div class="phase-id">PHASE 01</div>
+      <div><h3>Freeze the behavior</h3><p>Convert today’s TypeScript examples into fixtures: success output, ANSI Wrangler output, malformed output, every stable error code, auth-variable stripping, expiry math, file limits, and permission behavior. Add a baseline script that runs the current Bun CLI over those fixtures.</p><p class="small"><strong>Exit:</strong> behavioral fixtures fail when an intentional contract change is introduced.</p></div>
+    </div>
+    <div class="phase">
+      <div class="phase-id">PHASE 02</div>
+      <div><h3>Scaffold the Rust binary</h3><p>Create <code>Cargo.toml</code>, modules, typed errors, schema-v1 structs, and command parsing. Match help, version, validation errors, and JSON rendering before implementing deployment.</p><p class="small"><strong>Exit:</strong> <code>check</code> and <code>info</code> pass parity tests; formatting and clippy are clean.</p></div>
+    </div>
+    <div class="phase">
+      <div class="phase-id">PHASE 03</div>
+      <div><h3>Port validation and staging</h3><p>Walk without following links; reject sensitive names; enforce Cloudflare limits; copy a single HTML file to staged <code>index.html</code> or recursively copy a validated static directory. Use RAII cleanup so failures leave no staging directories.</p><p class="small"><strong>Exit:</strong> source fixture matrix matches Bun behavior, including boundary sizes and nested paths.</p></div>
+    </div>
+    <div class="phase">
+      <div class="phase-id">PHASE 04</div>
+      <div><h3>Port Wrangler and verification boundaries</h3><p>Resolve <code>--wrangler</code>, <code>PLAND_WRANGLER</code>, or PATH; construct the isolated home; remove current and legacy Cloudflare auth variables; capture both streams; classify known failures; parse preview and claim URLs from recorded transcripts; perform a 15-second HTTPS check.</p><p class="small"><strong>Exit:</strong> fake-Wrangler tests cover arguments, environment, success, old version, missing executable, malformed output, deployment failure, and verification failure.</p></div>
+    </div>
+    <div class="phase">
+      <div class="phase-id">PHASE 05</div>
+      <div><h3>Cut over locally</h3><p>Build release binary, run both CLIs against the same fixtures, then perform one explicitly authorized temporary deployment with Rust. Verify the page, JSON receipt, <code>pland info</code>, expiry, stdout cleanliness, and receipt mode. Replace the Bun global link only after parity passes.</p><p class="small"><strong>Exit:</strong> <code>command -v pland</code> resolves to the Rust binary and the live smoke URL responds successfully.</p></div>
+    </div>
+    <div class="phase">
+      <div class="phase-id">PHASE 06</div>
+      <div><h3>Package and retire Bun</h3><p>Add CI for macOS and Linux, release archives with checksums, and installation instructions. Remove TypeScript runtime files only after the Rust release path works; retain parity fixtures as regression tests and document Wrangler 4.102+ as the remaining external dependency.</p><p class="small"><strong>Exit:</strong> clean-machine install needs neither Bun nor Node and all documented commands work.</p></div>
+    </div>
+  </section>
+
+  <section>
+    <h2>Verification gates</h2>
+    <div class="grid">
+      <div class="card"><h3>Every change</h3><pre><code>cargo fmt --check
+cargo clippy --all-targets -- -D warnings
+cargo test</code></pre></div>
+      <div class="card"><h3>Release candidate</h3><pre><code>cargo build --release
+./target/release/pland --version
+./target/release/pland check fixtures/site
+# Explicitly authorized only:
+./target/release/pland fixtures/site --json</code></pre></div>
+    </div>
+  </section>
+
+  <section>
+    <h2>Risks and controls</h2>
+    <table>
+      <thead><tr><th>Risk</th><th>Control</th></tr></thead>
+      <tbody>
+        <tr><td>Wrangler changes human output.</td><td>Pin the supported minimum, keep transcript fixtures, accept ANSI, classify parse failure separately, and pursue upstream JSON output.</td></tr>
+        <tr><td>Platform-specific home or permission semantics.</td><td>Test macOS and Linux in CI; isolate path construction; document Windows support only after explicit tests.</td></tr>
+        <tr><td>Behavior drifts during a “cleaner” rewrite.</td><td>Treat current output and fixtures as the contract; make interface improvements in later versions.</td></tr>
+        <tr><td>HTTP verification races deployment propagation.</td><td>Preserve the current bounded retry schedule and cover an initial 404 followed by success in parity tests.</td></tr>
+        <tr><td>Claim URL leaks through logs.</td><td>Never include it in progress or human output; persist only in the protected receipt; redact subprocess errors if Wrangler echoes it on failure.</td></tr>
+      </tbody>
+    </table>
+  </section>
+
+  <section class="card accept">
+    <h2>Definition of done</h2>
+    <ol>
+      <li>The native binary matches the current human and JSON interfaces across the parity suite.</li>
+      <li>Safety checks, auth isolation, Wrangler invocation, URL parsing, verification, and receipt permissions have focused tests.</li>
+      <li>One authorized live temporary deployment succeeds and is fetched after publication.</li>
+      <li>The global <code>pland</code> command runs without Bun or Node; documentation and CI describe the supported platforms.</li>
+      <li>The Bun implementation is removed only after the Rust binary and packaging path satisfy all prior gates.</li>
+    </ol>
+  </section>
+</main>
+</body>
+</html>
