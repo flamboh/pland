@@ -1,4 +1,5 @@
-pland — publish temporary HTML plans
+pland — publish temporary HTML plans with no auth, account, or tokens required
+Backed by CloudFlare Drop
 
 Upload a standalone HTML file:
 
@@ -14,4 +15,4 @@ For agent-friendly output:
     pland path/to/plan.html --json
 
 No Cloudflare account, login, API token, Node, or Wrangler is required.
-Run `pland --help` for every command and option.
+Run `pland` to get started!
