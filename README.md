@@ -1,4 +1,5 @@
-pland — publish temporary HTML plans with no auth, account, or tokens required
+pland — publish temporary HTML plans with no account or api tokens required
+
 Backed by CloudFlare Drop
 
 Upload a standalone HTML file:
