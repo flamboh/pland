@@ -2,6 +2,10 @@ pland — publish temporary HTML plans with no account or api tokens required
 
 Backed by Cloudflare Drop
 
+Install on macOS or Linux:
+
+    curl -fsSL https://raw.githubusercontent.com/flamboh/pland/main/install.sh | sh
+
 Upload a standalone HTML file:
 
     pland path/to/plan.html
