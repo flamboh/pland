@@ -19,5 +19,10 @@ For agent-friendly output:
 
     pland path/to/plan.html --json
 
+Keep pland current:
+
+    pland update --check
+    pland update
+
 No Cloudflare account, login, API token, Node, or Wrangler is required.
 Run `pland` to get started!
