@@ -2,9 +2,18 @@
 
 publish temporary HTML plans with no account or api tokens required, backed by Cloudflare Drop
 
-Install on macOS or Linux:
+Ask your agent to set up pland:
 
-    curl -fsSL https://raw.githubusercontent.com/flamboh/pland/main/install.sh | sh
+```text
+Set up pland by following the instructions at:
+https://raw.githubusercontent.com/flamboh/pland/main/AGENT_INSTALL.md
+```
+
+Or install with:
+
+```sh
+curl -fsSL https://raw.githubusercontent.com/flamboh/pland/main/install.sh | sh
+```
 
 Upload a standalone HTML file:
 
